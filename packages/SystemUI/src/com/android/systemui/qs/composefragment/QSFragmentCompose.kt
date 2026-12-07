@@ -120,10 +120,13 @@ import com.android.systemui.brightness.ui.compose.ContainerColors
 import com.android.systemui.compose.modifiers.sysUiResTagContainer
 import com.android.systemui.compose.modifiers.sysuiResTag
 import com.android.systemui.dagger.qualifiers.Background
+import com.android.systemui.dualscreen.ui.compose.DualBrightnessSliderContainer
+import com.android.systemui.dualscreen.ui.viewmodel.DualBrightnessSliderViewModel
 import com.android.systemui.dump.DumpManager
 import com.android.systemui.initOnBackPressedDispatcherOwner
 import com.android.systemui.keyboard.shortcut.ui.composable.InteractionsConfig
 import com.android.systemui.keyboard.shortcut.ui.composable.ProvideShortcutHelperIndication
+import com.android.systemui.lifecycle.rememberViewModel
 import com.android.systemui.lifecycle.repeatWhenAttached
 import com.android.systemui.lifecycle.setSnapshotBinding
 import com.android.systemui.log.table.TableLogBuffer
@@ -186,6 +189,7 @@ constructor(
     private val dumpManager: DumpManager,
     @Background private val backgroundDispatcher: CoroutineDispatcher,
     @ShadeDisplayAware private val configurationController: ConfigurationController,
+    private val dualBrightnessSliderViewModelFactory: DualBrightnessSliderViewModel.Factory,
 ) : LifecycleFragment(), QS, Dumpable {
 
     private val scrollListener = MutableStateFlow<QS.ScrollListener?>(null)
@@ -950,16 +954,33 @@ constructor(
             )
         ) {
             AlwaysDarkMode {
-                BrightnessSliderContainer(
-                    viewModel =
-                        viewModel.containerViewModel.brightnessSliderViewModel,
-                    containerColors =
-                        ContainerColors(
-                            Color.Transparent,
-                            ContainerColors.defaultContainerColor,
-                        ),
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                val dualBrightnessViewModel =
+                    rememberViewModel(traceName = "QSFragmentCompose.dualBrightness") {
+                        dualBrightnessSliderViewModelFactory.create(supportsMirroring = true)
+                    }
+                val dualScreenDisplays = dualBrightnessViewModel.displays
+                if (dualScreenDisplays != null) {
+                    DualBrightnessSliderContainer(
+                        viewModel = dualBrightnessViewModel,
+                        displays = dualScreenDisplays,
+                        containerColors =
+                            ContainerColors(
+                                Color.Transparent,
+                                ContainerColors.defaultContainerColor,
+                            ),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                } else {
+                    BrightnessSliderContainer(
+                        viewModel = viewModel.containerViewModel.brightnessSliderViewModel,
+                        containerColors =
+                            ContainerColors(
+                                Color.Transparent,
+                                ContainerColors.defaultContainerColor,
+                            ),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
             }
         }
     }

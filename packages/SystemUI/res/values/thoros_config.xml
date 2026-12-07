@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The ThorOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Whether the device has two internal screens that Quick Settings controls separately:
+         one brightness slider per screen (with a link toggle), the "Bottom screen" tile and the
+         screen mode setting (thoros_screen_mode), applied through the DUAL_SCREEN,
+         TOP_SCREEN_ONLY and BOTTOM_SCREEN_ONLY device states. -->
+    <bool name="config_dualScreenBrightness">false</bool>
+</resources>

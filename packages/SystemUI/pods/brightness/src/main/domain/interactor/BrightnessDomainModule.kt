@@ -28,6 +28,11 @@ public interface BrightnessDomainModule {
     ): ScreenBrightnessInteractor
 
     @Binds
+    public fun bindDisplayScreenBrightnessInteractorProvider(
+        impl: DisplayScreenBrightnessInteractorProviderImpl
+    ): DisplayScreenBrightnessInteractorProvider
+
+    @Binds
     public fun bindBrightnessPolicyEnforcementInteractor(
         impl: BrightnessPolicyEnforcementInteractorImpl
     ): BrightnessPolicyEnforcementInteractor

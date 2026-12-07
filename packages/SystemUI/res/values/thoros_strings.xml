@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The ThorOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Label inside the brightness slider of the top screen, on devices with two screens [CHAR LIMIT=12] -->
+    <string name="dual_brightness_top_label">Top</string>
+    <!-- Label inside the brightness slider of the bottom screen, on devices with two screens [CHAR LIMIT=12] -->
+    <string name="dual_brightness_bottom_label">Bottom</string>
+    <!-- Content description of the brightness slider of the top screen [CHAR LIMIT=NONE] -->
+    <string name="accessibility_dual_brightness_top">Top screen brightness</string>
+    <!-- Content description of the brightness slider of the bottom screen [CHAR LIMIT=NONE] -->
+    <string name="accessibility_dual_brightness_bottom">Bottom screen brightness</string>
+    <!-- Content description of the toggle that makes both brightness sliders move together [CHAR LIMIT=NONE] -->
+    <string name="accessibility_dual_brightness_link">Link brightness of both screens</string>
+    <!-- Label of the Quick Settings tile that turns the bottom screen on or off [CHAR LIMIT=20] -->
+    <string name="quick_settings_bottom_screen_label">Bottom screen</string>
+    <!-- Secondary label of the bottom screen tile when only the bottom screen is on [CHAR LIMIT=20] -->
+    <string name="quick_settings_bottom_screen_only">Bottom only</string>
+</resources>

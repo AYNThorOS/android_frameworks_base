@@ -142,13 +142,15 @@ fun BrightnessSlider(
     showToast: () -> Unit = {},
     hapticsViewModelFactory: SliderHapticsViewModel.Factory,
     dimensions: BrightnessSliderDimensions = BrightnessSliderDimensions.Default,
+    accessibilityLabel: String? = null,
+    showAutoBrightnessToggle: Boolean = true,
 ) {
     var value by remember(gammaValue) { mutableIntStateOf(gammaValue) }
     val animatedValue by
         animateFloatAsState(targetValue = value.toFloat(), label = "BrightnessSliderAnimatedValue")
     val floatValueRange = valueRange.first.toFloat()..valueRange.last.toFloat()
     val isRestricted = restriction is PolicyRestriction.Restricted
-    val contentDescription = stringResource(R.string.accessibility_brightness)
+    val contentDescription = accessibilityLabel ?: stringResource(R.string.accessibility_brightness)
     val interactionSource = remember { MutableInteractionSource() }
     val hapticsViewModel: SliderHapticsViewModel =
         rememberViewModel(traceName = "SliderHapticsViewModel") {
@@ -372,7 +374,12 @@ fun BrightnessSlider(
 
         if (hasAutoBrightness && showAutoBrightness) {
             Spacer(modifier = Modifier.width(10.dp))
-            drawAutoBrightnessButton(autoMode = autoMode, onIconClick = onIconClick)
+            if (showAutoBrightnessToggle) {
+                drawAutoBrightnessButton(autoMode = autoMode, onIconClick = onIconClick)
+            } else {
+                // Keeps this slider aligned with a stacked slider that shows the toggle.
+                Spacer(modifier = Modifier.size(52.dp))
+            }
         }
     }
 
@@ -459,6 +466,8 @@ fun BrightnessSliderContainer(
     modifier: Modifier = Modifier,
     containerColors: ContainerColors,
     dimensions: BrightnessSliderDimensions = BrightnessSliderDimensions.Default,
+    accessibilityLabel: String? = null,
+    showAutoBrightnessToggle: Boolean = true,
 ) {
     val gamma = viewModel.currentBrightness.value
     if (gamma == BrightnessSliderViewModel.initialValue.value) { // Ignore initial negative value.
@@ -554,6 +563,8 @@ fun BrightnessSliderContainer(
                 )
             },
             dimensions = dimensions,
+            accessibilityLabel = accessibilityLabel,
+            showAutoBrightnessToggle = showAutoBrightnessToggle,
         )
     }
 }
