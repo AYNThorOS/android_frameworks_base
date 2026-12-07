@@ -411,6 +411,7 @@ package com.android.server.display.config {
     method public final java.math.BigInteger getDefaultRefreshRateInHbmHdr();
     method public final java.math.BigInteger getDefaultRefreshRateInHbmSunlight();
     method public final com.android.server.display.config.WorkDurations getDefaultWorkDurations();
+    method public final boolean getDisableRefreshRateSwitching();
     method public final com.android.server.display.config.BlockingZoneConfig getHigherBlockingZoneConfigs();
     method @Nullable public final com.android.server.display.config.NonNegativeFloatToFloatMap getLowPowerSupportedModes();
     method @Nullable public final com.android.server.display.config.WorkDurations getLowPowerWorkDurations();
@@ -421,6 +422,7 @@ package com.android.server.display.config {
     method public final void setDefaultRefreshRateInHbmHdr(java.math.BigInteger);
     method public final void setDefaultRefreshRateInHbmSunlight(java.math.BigInteger);
     method public final void setDefaultWorkDurations(com.android.server.display.config.WorkDurations);
+    method public final void setDisableRefreshRateSwitching(boolean);
     method public final void setHigherBlockingZoneConfigs(com.android.server.display.config.BlockingZoneConfig);
     method public final void setLowPowerSupportedModes(@Nullable com.android.server.display.config.NonNegativeFloatToFloatMap);
     method public final void setLowPowerWorkDurations(@Nullable com.android.server.display.config.WorkDurations);

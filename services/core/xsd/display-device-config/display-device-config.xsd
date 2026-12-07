@@ -908,6 +908,14 @@
             <xs:annotation name="nullable"/>
             <xs:annotation name="final"/>
         </xs:element>
+        <!-- Keep the display at one physical refresh rate while it is on, the one the
+             other votes (such as the user's peak refresh rate) settle on, instead of
+             switching with the content. For panels that can't change their refresh rate
+             without a visible glitch. The render frame rate can still change. -->
+        <xs:element name="disableRefreshRateSwitching" type="xs:boolean" minOccurs="0"
+                    maxOccurs="1">
+            <xs:annotation name="final"/>
+        </xs:element>
     </xs:complexType>
 
     <xs:complexType name="refreshRateZoneProfiles">

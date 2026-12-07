@@ -976,6 +976,8 @@ public class DisplayDeviceConfig {
 
     private boolean mVrrSupportEnabled;
 
+    private boolean mRefreshRateSwitchingDisabled;
+
     @Nullable
     private float[] mDozeBrightnessSensorValueToBrightness;
     private float mDefaultDozeBrightness;
@@ -1815,6 +1817,14 @@ public class DisplayDeviceConfig {
     }
 
     /**
+     * @return true if the display should keep one physical refresh rate instead of switching
+     * with the content
+     */
+    public boolean isRefreshRateSwitchingDisabled() {
+        return mRefreshRateSwitchingDisabled;
+    }
+
+    /**
      * While the device is dozing, a designated light sensor is used to determine the brightness.
      * @return The mapping between doze brightness sensor values and brightness values. The value
      * -1 means that the current brightness should be kept.
@@ -1925,6 +1935,7 @@ public class DisplayDeviceConfig {
                 + ", mDefaultHighBlockingZoneRefreshRate= " + mDefaultHighBlockingZoneRefreshRate
                 + ", mRefreshRateData= " + mRefreshRateData
                 + ", mRefreshRateZoneProfiles= " + mRefreshRateZoneProfiles
+                + ", mRefreshRateSwitchingDisabled= " + mRefreshRateSwitchingDisabled
                 + ", mLowBlockingZoneThermalMapId= " + mLowBlockingZoneThermalMapId
                 + ", mHighBlockingZoneThermalMapId= " + mHighBlockingZoneThermalMapId
                 + "\n"
@@ -2311,6 +2322,8 @@ public class DisplayDeviceConfig {
         loadLowerRefreshRateBlockingZones(lowerBlockingZoneConfig);
         loadHigherRefreshRateBlockingZones(higherBlockingZoneConfig);
         loadRefreshRateZoneProfiles(refreshRateConfigs);
+        mRefreshRateSwitchingDisabled = refreshRateConfigs != null
+                && refreshRateConfigs.getDisableRefreshRateSwitching();
     }
 
 

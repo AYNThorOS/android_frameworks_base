@@ -392,12 +392,20 @@ public class DisplayModeDirector {
                             || mModeSwitchingType
                                 == DisplayManager.SWITCHING_TYPE_RENDER_FRAME_RATE_ONLY;
 
+            DisplayDeviceConfig displayConfig = mDisplayDeviceConfigByDisplay.get(displayId);
+            boolean displaySwitchingDisabled =
+                    displayConfig != null && displayConfig.isRefreshRateSwitchingDisabled();
+
             if (modeSwitchingDisabled || primarySummary.disableRefreshRateSwitching) {
                 float fps = baseMode.getRefreshRate();
                 float vsyncRate = baseMode.getVsyncRate();
                 primarySummary.disableModeSwitching(fps);
-                if (modeSwitchingDisabled) {
+                // A display that can't switch without a glitch doesn't switch for apps
+                // either; they still get their frame rate through the render rate.
+                if (modeSwitchingDisabled || displaySwitchingDisabled) {
                     appRequestSummary.disableModeSwitching(fps);
+                }
+                if (modeSwitchingDisabled) {
                     primarySummary.disableRenderRateSwitching(vsyncRate, fps);
                     if (mModeSwitchingType == DisplayManager.SWITCHING_TYPE_NONE) {
                         appRequestSummary.disableRenderRateSwitching(vsyncRate, fps);
@@ -1545,6 +1553,7 @@ public class DisplayModeDirector {
                 mSettingsObserver.removeRefreshRateSetting(displayId);
                 mHasArrSupport.delete(displayId);
             }
+            mVotesStorage.updateVote(displayId, Vote.PRIORITY_FLICKER_REFRESH_RATE_SWITCH, null);
             updateLayoutLimitedFrameRate(displayId, null);
             removeUserSettingDisplayPreferredSize(displayId);
             removeDisplaysPeakRefreshRateAndResolution(displayId);
@@ -1792,6 +1801,9 @@ public class DisplayModeDirector {
             synchronized (mLock) {
                 mDisplayDeviceConfigByDisplay.put(displayId, config);
             }
+            mVotesStorage.updateVote(displayId, Vote.PRIORITY_FLICKER_REFRESH_RATE_SWITCH,
+                    config != null && config.isRefreshRateSwitchingDisabled()
+                            ? Vote.forDisableRefreshRateSwitching() : null);
         }
 
         private void updateDisplayModes(int displayId, @Nullable DisplayInfo info) {
