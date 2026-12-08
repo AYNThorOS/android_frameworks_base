@@ -76,6 +76,7 @@ import com.android.systemui.flags.FlagDependenciesModule;
 import com.android.systemui.flags.FlagsModule;
 import com.android.systemui.globalactions.GlobalActionsModule;
 import com.android.systemui.growth.dagger.GrowthModule;
+import com.android.systemui.handheld.HandheldModule;
 import com.android.systemui.haptics.msdl.dagger.MSDLModule;
 import com.android.systemui.inputdevice.InputDeviceModule;
 import com.android.systemui.inputmethod.InputMethodModule;
@@ -248,6 +249,7 @@ import javax.inject.Named;
         FalsingModule.class,
         FlagsModule.class,
         FlagDependenciesModule.class,
+        HandheldModule.class,
         FooterActionsModule.class,
         KairosCoreStartableModule.class,
         GestureModule.class,
