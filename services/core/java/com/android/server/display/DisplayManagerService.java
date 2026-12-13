@@ -490,6 +490,11 @@ public final class DisplayManagerService extends SystemService {
     @GuardedBy("mSyncRoot")
     private final SparseIntArray mDisplayStates = new SparseIntArray();
 
+    // The displays that requestDisplayPower() turned off: they stay off, whatever their display
+    // power controller asks for, until requestDisplayPower() is called with another state or the
+    // display goes away.
+    private final ArraySet<Integer> mPowerOffRequests = new ArraySet<>();
+
     // A map from LogicalDisplay ID to display brightness.
     @GuardedBy("mSyncRoot")
     private final SparseArray<BrightnessPair> mDisplayBrightnesses = new SparseArray<>();
@@ -2839,6 +2844,7 @@ public final class DisplayManagerService extends SystemService {
             dpc.stop();
         }
         mDisplayStates.delete(displayId);
+        mPowerOffRequests.remove(displayId);
         mDisplayBrightnesses.delete(displayId);
         DisplayManagerGlobal.invalidateLocalDisplayInfoCaches();
 
@@ -2902,6 +2908,13 @@ public final class DisplayManagerService extends SystemService {
             // Only send a request for display state if display state has already been initialized.
             if (state != Display.STATE_UNKNOWN) {
                 final BrightnessPair brightnessPair = mDisplayBrightnesses.get(displayId);
+                if (mPowerOffRequests.contains(displayId)) {
+                    return device.requestDisplayStateLocked(
+                            Display.STATE_OFF,
+                            PowerManager.BRIGHTNESS_OFF_FLOAT,
+                            PowerManager.BRIGHTNESS_OFF_FLOAT,
+                            display.getDisplayOffloadSessionLocked());
+                }
                 return device.requestDisplayStateLocked(
                         state,
                         brightnessPair.brightness,
@@ -4322,6 +4335,11 @@ public final class DisplayManagerService extends SystemService {
                 return false;
             }
             var state = requestedState;
+            if (state == Display.STATE_OFF) {
+                mPowerOffRequests.add(displayId);
+            } else {
+                mPowerOffRequests.remove(displayId);
+            }
             if (state == Display.STATE_UNKNOWN) {
                 state = mDisplayStates.get(displayId);
             }
