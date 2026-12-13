@@ -6145,6 +6145,7 @@ public class WindowManagerService extends IWindowManager.Stub
         mAppCompatCameraPolicy.start();
         UiThread.getHandler().post(mSettingsObserver::loadSettings);
         ImeDisplayRedirect.start(mContext, UiThread.getHandler());
+        SmartFocus.start(mContext, UiThread.getHandler());
         IVrManager vrManager = IVrManager.Stub.asInterface(
                 ServiceManager.getService(Context.VR_SERVICE));
         if (vrManager != null) {
@@ -9939,6 +9940,12 @@ public class WindowManagerService extends IWindowManager.Stub
                     // Don't disturb transient animation by accident touch.
                     return;
                 }
+            }
+
+            if (SmartFocus.keepsFocus(t, mFocusedInputTarget)) {
+                ProtoLog.i(WM_DEBUG_FOCUS_LIGHT, "Smart focus keeps the focus on %s",
+                        mFocusedInputTarget);
+                return;
             }
 
             ProtoLog.i(WM_DEBUG_FOCUS_LIGHT, "onPointerDownOutsideFocusLocked called on %s", t);
