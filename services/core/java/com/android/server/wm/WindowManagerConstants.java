@@ -59,6 +59,12 @@ final class WindowManagerConstants {
     private static final String KEY_IGNORE_ACTIVITY_ORIENTATION_REQUEST_SCREENS =
             "ignore_activity_orientation_request_screens";
 
+    /**
+     * Settings.Secure key (user 0) that turns {@link #KEY_IGNORE_ACTIVITY_ORIENTATION_REQUEST} on
+     * for every screen, whatever DeviceConfig says: the "Force landscape" switch.
+     */
+    static final String KEY_FORCE_IGNORE_ACTIVITY_ORIENTATION_REQUEST = "thoros_force_landscape";
+
     /** The packages that ignore {@link #KEY_IGNORE_ACTIVITY_ORIENTATION_REQUEST}. */
     private static final String KEY_OPT_OUT_IGNORE_ACTIVITY_ORIENTATION_REQUEST_LIST =
             "opt_out_ignore_activity_orientation_request_list";
@@ -90,6 +96,9 @@ final class WindowManagerConstants {
     /** @see #KEY_IGNORE_ACTIVITY_ORIENTATION_REQUEST */
     boolean mIgnoreActivityOrientationRequestLargeScreen;
     boolean mIgnoreActivityOrientationRequestSmallScreen;
+
+    /** @see #KEY_FORCE_IGNORE_ACTIVITY_ORIENTATION_REQUEST */
+    boolean mForceIgnoreActivityOrientationRequest;
 
     /** @see #KEY_OPT_OUT_IGNORE_ACTIVITY_ORIENTATION_REQUEST_LIST */
     private ArraySet<String> mOptOutIgnoreActivityOrientationRequestPackages;
@@ -205,9 +214,16 @@ final class WindowManagerConstants {
                 DeviceConfig.NAMESPACE_WINDOW_MANAGER,
                 KEY_IGNORE_ACTIVITY_ORIENTATION_REQUEST_SCREENS);
         allScreens |= ("all".equalsIgnoreCase(whichScreens));
+        allScreens |= mForceIgnoreActivityOrientationRequest;
         boolean largeScreens = allScreens || ("large".equalsIgnoreCase(whichScreens));
         mIgnoreActivityOrientationRequestSmallScreen = allScreens;
         mIgnoreActivityOrientationRequestLargeScreen = largeScreens;
+    }
+
+    /** Sets {@link #mForceIgnoreActivityOrientationRequest}; the caller holds the WM lock. */
+    void setForceIgnoreActivityOrientationRequest(boolean force) {
+        mForceIgnoreActivityOrientationRequest = force;
+        updateIgnoreActivityOrientationRequest();
     }
 
     private void updateOptOutIgnoreActivityOrientationRequestList() {

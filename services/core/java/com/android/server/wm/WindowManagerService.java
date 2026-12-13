@@ -860,6 +860,8 @@ public class WindowManagerService extends IWindowManager.Stub
                 DEVELOPMENT_WM_DISPLAY_SETTINGS_PATH);
         private final Uri mMaximumObscuringOpacityForTouchUri = Settings.Global.getUriFor(
                 Settings.Global.MAXIMUM_OBSCURING_OPACITY_FOR_TOUCH);
+        private final Uri mForceLandscapeUri = Settings.Secure.getUriFor(
+                WindowManagerConstants.KEY_FORCE_IGNORE_ACTIVITY_ORIENTATION_REQUEST);
         private final Uri mDevelopmentOverrideDesktopExperienceUri = Settings.Global.getUriFor(
                 Settings.Global.DEVELOPMENT_OVERRIDE_DESKTOP_EXPERIENCE_FEATURES);
 
@@ -897,6 +899,8 @@ public class WindowManagerService extends IWindowManager.Stub
             resolver.registerContentObserver(mMaximumObscuringOpacityForTouchUri, false, this,
                     UserHandle.USER_ALL);
             resolver.registerContentObserver(mDevelopmentOverrideDesktopExperienceUri, false, this,
+                    UserHandle.USER_ALL);
+            resolver.registerContentObserver(mForceLandscapeUri, false, this,
                     UserHandle.USER_ALL);
         }
 
@@ -950,6 +954,11 @@ public class WindowManagerService extends IWindowManager.Stub
                 return;
             }
 
+            if (mForceLandscapeUri.equals(uri)) {
+                updateForceLandscape();
+                return;
+            }
+
             @UpdateAnimationScaleMode
             final int mode;
             if (mWindowAnimationScaleUri.equals(uri)) {
@@ -970,6 +979,35 @@ public class WindowManagerService extends IWindowManager.Stub
             updateMaximumObscuringOpacityForTouch();
             updateDisableSecureWindows();
             updateMagnifyIme();
+            updateForceLandscape();
+        }
+
+        /**
+         * Applies the "Force landscape" switch: fixed orientations, aspect ratios and
+         * resizability of non-game apps are ignored, so portrait-only apps fill a landscape
+         * screen. Running activities pick it up right away.
+         */
+        void updateForceLandscape() {
+            final boolean force = Settings.Secure.getIntForUser(mContext.getContentResolver(),
+                    WindowManagerConstants.KEY_FORCE_IGNORE_ACTIVITY_ORIENTATION_REQUEST, 0,
+                    UserHandle.USER_SYSTEM) != 0;
+            synchronized (mGlobalLock) {
+                if (mConstants.mForceIgnoreActivityOrientationRequest == force) {
+                    return;
+                }
+                mConstants.setForceIgnoreActivityOrientationRequest(force);
+                mRoot.forAllActivities(r -> {
+                    if (r.attachedToProcess()) {
+                        r.recomputeConfiguration();
+                    }
+                });
+                mRoot.forAllDisplays(dc -> {
+                    if (dc.updateOrientation()) {
+                        dc.sendNewConfiguration();
+                    }
+                });
+                mRoot.ensureActivitiesVisible();
+            }
         }
 
         void updateMaximumObscuringOpacityForTouch() {
