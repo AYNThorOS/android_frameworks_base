@@ -8,6 +8,7 @@ package com.android.systemui.dualscreen
 import com.android.systemui.CoreStartable
 import com.android.systemui.dualscreen.domain.interactor.DualScreenBrightnessInteractor
 import com.android.systemui.dualscreen.qs.BottomScreenTile
+import com.android.systemui.dualscreen.qs.ForceLandscapeTile
 import com.android.systemui.qs.QsEventLogger
 import com.android.systemui.qs.pipeline.shared.TileSpec
 import com.android.systemui.qs.shared.model.TileCategory
@@ -44,6 +45,12 @@ interface DualScreenModule {
     @StringKey(BottomScreenTile.TILE_SPEC)
     fun bindBottomScreenTile(bottomScreenTile: BottomScreenTile): QSTileImpl<*>
 
+    /** Inject ForceLandscapeTile into tileMap in QSModule */
+    @Binds
+    @IntoMap
+    @StringKey(ForceLandscapeTile.TILE_SPEC)
+    fun bindForceLandscapeTile(forceLandscapeTile: ForceLandscapeTile): QSTileImpl<*>
+
     companion object {
         @Provides
         @IntoMap
@@ -55,6 +62,21 @@ interface DualScreenModule {
                     QSTileUIConfig.Resource(
                         iconRes = R.drawable.ic_qs_bottom_screen,
                         labelRes = R.string.quick_settings_bottom_screen_label,
+                    ),
+                instanceId = uiEventLogger.getNewInstanceId(),
+                category = TileCategory.DISPLAY,
+            )
+
+        @Provides
+        @IntoMap
+        @StringKey(ForceLandscapeTile.TILE_SPEC)
+        fun provideForceLandscapeTileConfig(uiEventLogger: QsEventLogger): QSTileConfig =
+            QSTileConfig(
+                tileSpec = TileSpec.create(ForceLandscapeTile.TILE_SPEC),
+                uiConfig =
+                    QSTileUIConfig.Resource(
+                        iconRes = R.drawable.ic_qs_force_landscape,
+                        labelRes = R.string.quick_settings_force_landscape_label,
                     ),
                 instanceId = uiEventLogger.getNewInstanceId(),
                 category = TileCategory.DISPLAY,

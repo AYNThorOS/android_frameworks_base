@@ -18,4 +18,10 @@
     <string name="quick_settings_bottom_screen_label">Bottom screen</string>
     <!-- Secondary label of the bottom screen tile when only the bottom screen is on [CHAR LIMIT=20] -->
     <string name="quick_settings_bottom_screen_only">Bottom only</string>
+    <!-- Label of the Quick Settings tile that makes apps fill the screen in landscape [CHAR LIMIT=20] -->
+    <string name="quick_settings_force_landscape_label">Landscape</string>
+    <!-- Secondary label of the landscape tile when portrait-only apps are shown in landscape [CHAR LIMIT=20] -->
+    <string name="quick_settings_force_landscape_on">Forced</string>
+    <!-- Secondary label of the landscape tile when apps choose their own orientation [CHAR LIMIT=20] -->
+    <string name="quick_settings_force_landscape_off">App decides</string>
 </resources>
