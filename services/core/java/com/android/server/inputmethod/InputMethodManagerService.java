@@ -192,6 +192,7 @@ import com.android.server.inputmethod.InputMethodSubtypeSwitchingController.ImeS
 import com.android.server.pm.UserManagerInternal;
 import com.android.server.statusbar.StatusBarManagerInternal;
 import com.android.server.utils.PriorityDump;
+import com.android.server.wm.ImeDisplayRedirect;
 import com.android.server.wm.WindowManagerInternal;
 
 import lineageos.hardware.LineageHardwareManager;
@@ -2548,6 +2549,14 @@ public final class InputMethodManagerService implements IInputMethodManagerImpl.
 
     private static int computeImeDisplayIdForTargetInner(
             int displayId, @NonNull ImeDisplayValidator checker, int fallbackDisplayId) {
+        if (displayId == DEFAULT_DISPLAY && fallbackDisplayId == DEFAULT_DISPLAY) {
+            // "Keyboard on bottom screen": show the IME on the other built-in display.
+            final int redirectId = ImeDisplayRedirect.getRedirectFor(displayId);
+            if (redirectId != INVALID_DISPLAY
+                    && checker.getDisplayImePolicy(redirectId) == DISPLAY_IME_POLICY_LOCAL) {
+                return redirectId;
+            }
+        }
         if (displayId == fallbackDisplayId || displayId == INVALID_DISPLAY) {
             return fallbackDisplayId;
         }

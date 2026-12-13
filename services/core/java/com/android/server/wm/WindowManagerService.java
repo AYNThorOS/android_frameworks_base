@@ -6106,6 +6106,7 @@ public class WindowManagerService extends IWindowManager.Stub
         mSnapshotController.systemReady();
         mAppCompatCameraPolicy.start();
         UiThread.getHandler().post(mSettingsObserver::loadSettings);
+        ImeDisplayRedirect.start(mContext, UiThread.getHandler());
         IVrManager vrManager = IVrManager.Stub.asInterface(
                 ServiceManager.getService(Context.VR_SERVICE));
         if (vrManager != null) {

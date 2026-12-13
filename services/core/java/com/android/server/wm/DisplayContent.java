@@ -4708,6 +4708,15 @@ class DisplayContent extends RootDisplayArea implements WindowManagerPolicy.Disp
      * @return {@link InsetsControlTarget} that can host IME.
      */
     InsetsControlTarget getImeHost(@Nullable WindowState target) {
+        if (target != null) {
+            final int redirectId = ImeDisplayRedirect.getRedirectFor(target.getDisplayId());
+            final DisplayContent redirectDc = redirectId != INVALID_DISPLAY
+                    ? mWmService.mRoot.getDisplayContent(redirectId) : null;
+            if (redirectDc != null && redirectDc.mRemoteInsetsControlTarget != null) {
+                // The IME of this target is shown on another built-in display.
+                return redirectDc.mRemoteInsetsControlTarget;
+            }
+        }
         if (target != null
                 && target.getDisplayContent().getImePolicy() == DISPLAY_IME_POLICY_LOCAL) {
             return target;
@@ -5301,7 +5310,7 @@ class DisplayContent extends RootDisplayArea implements WindowManagerPolicy.Disp
             final boolean isFocusedOnAnotherDisplay =
                     mWmService.mRoot.getTopFocusedDisplayContent() != this;
             if (isFocusedOnAnotherDisplay && mRemoteInsetsControlTarget != null
-                    && isUserMainDisplay()) {
+                    && (isUserMainDisplay() || ImeDisplayRedirect.isRedirectDisplay(mDisplayId))) {
                 return mRemoteInsetsControlTarget;
             }
             return null;
