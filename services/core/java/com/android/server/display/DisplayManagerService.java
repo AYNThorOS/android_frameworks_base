@@ -4356,10 +4356,11 @@ public final class DisplayManagerService extends SystemService {
                     brightnessPair.sdrBrightness,
                     display.getDisplayOffloadSessionLocked());
             if (runnable == null) {
-                Slog.w(TAG, "requestDisplayPower: Cannot set power state = " + state
-                        + " for the display with displayId=" + displayId + ","
-                        + " requestedState=" + requestedState + ": runnable is null");
-                return false;
+                // The display is already in that state: nothing to change. The request still
+                // holds (an off request keeps it off), so it counts as done.
+                Slog.i(TAG, "requestDisplayPower(displayId=" + displayId
+                        + ", requestedState=" + requestedState + "): already in state " + state);
+                return true;
             }
             runnable.run();
             Slog.i(TAG, "requestDisplayPower(displayId=" + displayId

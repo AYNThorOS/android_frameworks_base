@@ -107,8 +107,11 @@ constructor(
         }
         if (blank && blankedDisplayId != display) {
             if (requestPower(display, Display.STATE_OFF)) blankedDisplayId = display
-        } else if (!blank && blankedDisplayId != Display.INVALID_DISPLAY) {
-            requestPower(blankedDisplayId, Display.STATE_UNKNOWN)
+        } else if (!blank) {
+            // Always give the control back, even if the blank request looked refused: the
+            // display service may still hold it.
+            val id = if (blankedDisplayId != Display.INVALID_DISPLAY) blankedDisplayId else display
+            requestPower(id, Display.STATE_UNKNOWN)
             blankedDisplayId = Display.INVALID_DISPLAY
         }
     }
