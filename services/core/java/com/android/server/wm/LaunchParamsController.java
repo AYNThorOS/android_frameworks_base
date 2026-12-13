@@ -74,6 +74,8 @@ class LaunchParamsController {
     void registerDefaultModifiers(ActivityTaskSupervisor supervisor) {
         // {@link TaskLaunchParamsModifier} handles window layout preferences.
         final Context context = mService.mContext;
+        // Registered first so that it runs last: it only replaces the display area.
+        registerModifier(new AppScreenLaunchParamsModifier(supervisor));
         registerModifier(new TaskLaunchParamsModifier(supervisor, context));
         registerModifier(new DesktopModeLaunchParamsModifier(context, supervisor,
                 new DesktopModeCompatPolicy(context)));
