@@ -7548,7 +7548,14 @@ final class ActivityRecord extends WindowToken {
     protected int getOverrideOrientation() {
         int candidateOrientation = super.getOverrideOrientation();
         if (isRestrictedFixedOrientation(candidateOrientation)) {
-            candidateOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED;
+            if (!mWmService.mConstants.mForceIgnoreActivityOrientationRequest) {
+                candidateOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED;
+            } else if (ActivityInfo.isFixedOrientationPortrait(candidateOrientation)) {
+                // With Force landscape, a portrait app asks for landscape instead, and a landscape
+                // one (the launcher) keeps its request: unspecified would keep the rotation the
+                // display already has, which can be portrait.
+                candidateOrientation = ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE;
+            }
         }
         return mAppCompatController.getOrientationPolicy()
                 .overrideOrientationIfNeeded(candidateOrientation);
