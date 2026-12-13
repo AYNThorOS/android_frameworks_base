@@ -17,6 +17,9 @@ object DualScreenSettings {
     const val BRIGHTNESS_LINK = "thoros_brightness_link"
     const val BRIGHTNESS_LINK_DEFAULT = true
 
+    /** 1 while the bottom screen's panel is blanked (apps stay on it), 0 otherwise. */
+    const val BOTTOM_BLANK = "thoros_bottom_blank"
+
     /** Names of the device states (device_state_configuration.xml) backing each screen mode. */
     const val DEVICE_STATE_DUAL_SCREEN = "DUAL_SCREEN"
     const val DEVICE_STATE_TOP_SCREEN_ONLY = "TOP_SCREEN_ONLY"

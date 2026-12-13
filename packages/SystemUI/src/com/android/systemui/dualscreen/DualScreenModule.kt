@@ -36,6 +36,11 @@ interface DualScreenModule {
 
     @Binds
     @IntoMap
+    @ClassKey(BottomBlankController::class)
+    fun bindBottomBlankController(impl: BottomBlankController): CoreStartable
+
+    @Binds
+    @IntoMap
     @ClassKey(DualScreenBrightnessInteractor::class)
     fun bindDualScreenBrightnessInteractor(impl: DualScreenBrightnessInteractor): CoreStartable
 
