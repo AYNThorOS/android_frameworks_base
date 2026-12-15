@@ -16,6 +16,8 @@
 
 package com.android.server.wm;
 
+import static android.view.Display.DEFAULT_DISPLAY;
+import static android.view.Display.INVALID_DISPLAY;
 import static android.view.InsetsSource.ID_IME;
 
 import static com.android.internal.protolog.WmProtoLogGroups.WM_DEBUG_IME;
@@ -374,7 +376,7 @@ final class ImeInsetsSourceProvider extends InsetsSourceProvider {
             // If insets target is not available (e.g. RemoteInsetsControlTarget), use current
             // IME input target to update IME request state. For example, switch from a task
             // with showing IME to a split-screen task without showing IME.
-            InputTarget imeInputTarget = mDisplayContent.getImeInputTarget();
+            InputTarget imeInputTarget = getShownImeInputTarget();
             if (imeInputTarget != target && imeInputTarget != null
                     && imeInputTarget.isRequestedVisible(WindowInsets.Type.ime())
                     != target.isRequestedVisible(WindowInsets.Type.ime())) {
@@ -398,9 +400,12 @@ final class ImeInsetsSourceProvider extends InsetsSourceProvider {
     @Override
     protected boolean updateClientVisibility(@NonNull InsetsTarget caller,
             @Nullable ImeTracker.Token statsToken) {
+        if (caller == mDisplayContent.getImeInputTarget()) {
+            reportToRedirectDisplay(caller);
+        }
         InsetsControlTarget controlTarget = getControlTarget();
         if (caller != controlTarget) {
-            final var imeInputTarget = mDisplayContent.getImeInputTarget();
+            final var imeInputTarget = getShownImeInputTarget();
             if (caller == imeInputTarget) {
                 reportImeInputTargetStateToControlTarget(imeInputTarget, controlTarget,
                         statsToken);
@@ -434,6 +439,7 @@ final class ImeInsetsSourceProvider extends InsetsSourceProvider {
      */
     void onImeInputTargetChanged(@Nullable InputTarget imeInputTarget) {
         if (imeInputTarget != null) {
+            reportToRedirectDisplay(imeInputTarget);
             InsetsControlTarget imeControlTarget = getControlTarget();
             if (imeInputTarget != imeControlTarget) {
                 // TODO(b/353463205): check if fromUser=false is correct here
@@ -493,6 +499,55 @@ final class ImeInsetsSourceProvider extends InsetsSourceProvider {
         }
     }
 
+    /**
+     * The IME input target whose IME this display shows: its own, or, on the display that shows
+     * the IME of the default display ("Keyboard on bottom screen", {@link ImeDisplayRedirect}),
+     * the default display's.
+     */
+    @Nullable
+    private InputTarget getShownImeInputTarget() {
+        final InputTarget own = mDisplayContent.getImeInputTarget();
+        if (own != null || !ImeDisplayRedirect.isRedirectDisplay(mDisplayContent.getDisplayId())) {
+            return own;
+        }
+        final DisplayContent defaultDc =
+                mDisplayContent.mWmService.mRoot.getDisplayContent(DEFAULT_DISPLAY);
+        return defaultDc != null ? defaultDc.getImeInputTarget() : null;
+    }
+
+    /**
+     * When this display's IME is shown on another display ({@link ImeDisplayRedirect}), tells
+     * that display's IME control target what the IME input target here requested. Without this
+     * the other display keeps its own, stale request, and hides the IME the app asked for.
+     */
+    private void reportToRedirectDisplay(@NonNull InsetsTarget imeInputTarget) {
+        final int redirectId = ImeDisplayRedirect.getRedirectFor(mDisplayContent.getDisplayId());
+        if (redirectId == INVALID_DISPLAY) {
+            return;
+        }
+        final DisplayContent redirectDc =
+                mDisplayContent.mWmService.mRoot.getDisplayContent(redirectId);
+        if (redirectDc == null) {
+            return;
+        }
+        final InsetsControlTarget controlTarget =
+                redirectDc.getInsetsStateController().getImeSourceProvider().getControlTarget();
+        final boolean imeVisible = imeInputTarget.isRequestedVisible(WindowInsets.Type.ime());
+        if (controlTarget == null || controlTarget == imeInputTarget
+                || controlTarget.isRequestedVisible(WindowInsets.Type.ime()) == imeVisible) {
+            return;
+        }
+        final ImeTracker.Token statsToken = ImeTracker.forLogging().onStart(
+                imeVisible ? ImeTracker.TYPE_SHOW : ImeTracker.TYPE_HIDE,
+                ImeTracker.ORIGIN_SERVER,
+                imeVisible ? SoftInputShowHideReason.SHOW_SOFT_INPUT_BY_INSETS_API
+                        : SoftInputShowHideReason.HIDE_SOFT_INPUT_BY_INSETS_API,
+                false /* fromUser */, UserHandle.USER_NULL, redirectId);
+        ImeTracker.forLogging().onProgress(statsToken,
+                ImeTracker.PHASE_SERVER_SET_REMOTE_TARGET_IME_VISIBILITY);
+        controlTarget.setImeInputTargetRequestedVisibility(imeVisible, statsToken);
+    }
+
     // TODO(b/353463205) check callers to see if we can make statsToken @NonNull
     private void invokeOnImeRequestedChangedListener(@NonNull InsetsControlTarget controlTarget,
             @Nullable ImeTracker.Token statsToken) {
@@ -516,8 +571,8 @@ final class ImeInsetsSourceProvider extends InsetsSourceProvider {
             final IBinder windowToken;
             if (controlTarget.getWindowToken() != null) {
                 windowToken = controlTarget.getWindowToken();
-            } else if (mDisplayContent.getImeInputTarget() != null) {
-                windowToken = mDisplayContent.getImeInputTarget().getWindowToken();
+            } else if (getShownImeInputTarget() != null) {
+                windowToken = getShownImeInputTarget().getWindowToken();
             } else {
                 windowToken = null;
             }
