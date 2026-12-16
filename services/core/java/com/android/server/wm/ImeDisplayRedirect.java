@@ -89,5 +89,6 @@ public final class ImeDisplayRedirect {
             public void onDisplayChanged(int displayId) {}
         }, handler);
         update.run();
+        ImeScreenWake.start(context);
     }
 }

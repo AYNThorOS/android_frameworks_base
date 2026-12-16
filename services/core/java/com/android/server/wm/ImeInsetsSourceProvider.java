@@ -402,6 +402,8 @@ final class ImeInsetsSourceProvider extends InsetsSourceProvider {
             @Nullable ImeTracker.Token statsToken) {
         if (caller == mDisplayContent.getImeInputTarget()) {
             reportToRedirectDisplay(caller);
+            ImeScreenWake.onImeRequested(mDisplayContent.getDisplayId(),
+                    caller.isRequestedVisible(WindowInsets.Type.ime()));
         }
         InsetsControlTarget controlTarget = getControlTarget();
         if (caller != controlTarget) {
@@ -438,6 +440,8 @@ final class ImeInsetsSourceProvider extends InsetsSourceProvider {
      * @param imeInputTarget the new IME input target.
      */
     void onImeInputTargetChanged(@Nullable InputTarget imeInputTarget) {
+        ImeScreenWake.onImeRequested(mDisplayContent.getDisplayId(), imeInputTarget != null
+                && imeInputTarget.isRequestedVisible(WindowInsets.Type.ime()));
         if (imeInputTarget != null) {
             reportToRedirectDisplay(imeInputTarget);
             InsetsControlTarget imeControlTarget = getControlTarget();
